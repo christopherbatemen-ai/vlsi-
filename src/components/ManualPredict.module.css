@@ -1,0 +1,134 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  max-height: 200px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-dot);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  flex-shrink: 0;
+}
+
+.bullet {
+  color: var(--red);
+  margin-right: 3px;
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.inputRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.textarea {
+  flex: 1;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 8px;
+  resize: none;
+  outline: none;
+  line-height: 1.4;
+}
+
+.textarea::placeholder {
+  color: var(--muted2);
+}
+
+.textarea:focus {
+  border-color: var(--red);
+}
+
+.predictBtn {
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-dot);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.1s;
+}
+
+.predictBtn:hover {
+  opacity: 0.85;
+}
+
+.predictBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.resultRow {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.resultLabel {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  min-width: 64px;
+}
+
+.resultVal {
+  color: var(--fg);
+  font-family: var(--font-dot);
+  font-size: 14px;
+}
+
+.rawOutput {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  width: 100%;
+}
+
+.rawText {
+  color: var(--muted);
+  font-size: 10px;
+  word-break: break-all;
+}

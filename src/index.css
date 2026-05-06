@@ -1,0 +1,70 @@
+/* ── GRIDSENSE CORE — Global Styles ── */
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #ffffff;
+  --fg: #000000;
+  --border: #000000;
+  --muted: #555555;
+  --muted2: #999999;
+  --red: #ff0000;
+  --red-fade: rgba(255, 0, 0, 0.10);
+  --red-fade2: rgba(255, 0, 0, 0.18);
+  --fg-fade: rgba(0, 0, 0, 0.06);
+  --sidebar-w: 224px;
+  --header-h: 32px;
+  --scanner-h: 118px;
+  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --font-dot: 'VT323', 'Courier New', monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #000000;
+  --fg: #ffffff;
+  --border: #ffffff;
+  --muted: #888888;
+  --muted2: #555555;
+  --fg-fade: rgba(255, 255, 255, 0.06);
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  /* Instantaneous transition — no interpolation */
+  transition: none;
+}
+
+/* Scrollbar hide utility */
+.scroll-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-hide::-webkit-scrollbar {
+  display: none;
+}
+
+canvas {
+  display: block;
+}
+
+button {
+  font-family: var(--font-dot);
+  cursor: pointer;
+  border: none;
+  outline: none;
+}

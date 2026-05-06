@@ -1,0 +1,86 @@
+.header {
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-dot);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  background: var(--bg);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  gap: 5px;
+}
+
+.bullet {
+  color: var(--red);
+}
+
+.label {
+  color: var(--muted);
+}
+
+.val {
+  color: var(--fg);
+}
+
+.red {
+  color: var(--red);
+}
+
+.green {
+  color: #00cc66;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Mode switch */
+.modeSwitch {
+  display: flex;
+  border: 1px solid var(--border);
+}
+
+.modeBtn {
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--font-dot);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  padding: 1px 9px;
+  height: 20px;
+  border: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.modeBtn + .modeBtn {
+  border-left: 1px solid var(--border);
+}
+
+.modeBtn.active {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.modeBtn:not(.active):hover {
+  background: var(--fg-fade);
+}

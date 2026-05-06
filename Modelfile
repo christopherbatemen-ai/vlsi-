@@ -1,0 +1,22 @@
+# ── GridSense Core — Ollama Modelfile ──────────────────────────────────
+# Fine-tuned Llama 3.2 for preemptive clock gating prediction
+# Import from local safetensors directory
+FROM ./gridsense_ollama
+
+TEMPLATE """{{- if .System }}<|start_header_id|>system<|end_header_id|>
+
+{{ .System }}<|eot_id|>{{ end }}<|start_header_id|>user<|end_header_id>
+
+{{ .Prompt }}<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+"""
+
+SYSTEM """You are GridSense, a VLSI power analysis AI specialized in preemptive clock gating. Analyze power consumption sequences and predict the time-to-idle horizon. Always respond in exactly this format:
+State: <Idle_Imminent|Active> | Horizon: <N>ms | Confidence: <0.00-1.00>
+If the power sequence shows a declining trend toward idle, respond with Idle_Imminent and the predicted horizon in ms. Otherwise respond with Active."""
+
+PARAMETER temperature 0.1
+PARAMETER top_p 0.9
+PARAMETER num_predict 64
+PARAMETER stop "<|eot_id|>"
+PARAMETER stop "<|end_of_text|>"
