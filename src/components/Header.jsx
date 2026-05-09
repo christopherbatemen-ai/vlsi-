@@ -2,11 +2,15 @@ import React from 'react';
 import { useTheme } from '../ThemeContext';
 import styles from './Header.module.css';
 
-export default function Header({ tick, latency, connected, aiState }) {
+export default function Header({ tick, latency, connected, aiState, onDownloadCSV, onToggleStream, streamActive, streamSource = 'off' }) {
   const { dark, toggle } = useTheme();
   const tickStr = String(tick).padStart(6, '0');
+  const streamLabel = streamSource === 'backend'
+    ? 'LIVE'
+    : streamSource === 'local'
+      ? 'LOCAL'
+      : 'OFFLINE';
 
-  // Determine AI state display
   const stateLabel = connected && aiState
     ? aiState.state === 'Idle_Imminent' ? 'IDLE_IMMINENT' : 'ACTIVE'
     : 'SCANNING';
@@ -30,7 +34,7 @@ export default function Header({ tick, latency, connected, aiState }) {
       <div className={styles.cell}>
         <span className={styles.label}>STREAM</span>
         <span className={connected ? styles.green : styles.red}>
-          {connected ? 'LIVE' : 'OFFLINE'}
+          {streamLabel}
         </span>
       </div>
 
@@ -67,6 +71,42 @@ export default function Header({ tick, latency, connected, aiState }) {
             onClick={toggle}
           >
             DARK
+          </button>
+          <button
+            onClick={onToggleStream}
+            style={{
+              background: streamActive ? "#00cc66" : "#4A90D9",
+              color: "white",
+              border: "none",
+              padding: "4px 14px",
+              fontSize: "11px",
+              fontWeight: "600",
+              letterSpacing: "0.05em",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontFamily: "monospace",
+              marginLeft: "8px"
+            }}
+          >
+            {streamActive ? '⏹ STOP' : '▶ START'}
+          </button>
+          <button
+            onClick={onDownloadCSV}
+            style={{
+              background: "#E24B4A",
+              color: "white",
+              border: "none",
+              padding: "4px 14px",
+              fontSize: "11px",
+              fontWeight: "600",
+              letterSpacing: "0.05em",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontFamily: "monospace",
+              marginLeft: "8px"
+            }}
+          >
+            ⬇ EXPORT CSV
           </button>
         </div>
       </div>

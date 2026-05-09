@@ -72,7 +72,7 @@ function seed(count) {
   return { rows, actual, predicted, scanner };
 }
 
-export function useDataStream(tickRateMs = 80) {
+export function useDataStream(tickRateMs = 80, active = true) {
   const [tick, setTick] = useState(367);
   const [latency, setLatency] = useState(0.63);
   const [streamRows, setStreamRows] = useState(() => seed(STREAM_MAX).rows);
@@ -84,6 +84,13 @@ export function useDataStream(tickRateMs = 80) {
     { start: 0.875, end: 0.96 },
   ]);
   const [powerNow, setPowerNow] = useState(3173.3);
+  const [aiState, setAiState] = useState({
+    state: 'Active',
+    horizon_ms: null,
+    confidence: 0.72,
+    latency_ms: 0.63,
+    raw_output: 'Local telemetry simulator',
+  });
 
   const tickRef = useRef(367);
 
@@ -126,22 +133,36 @@ export function useDataStream(tickRateMs = 80) {
       return next;
     });
 
-    setLatency(+(Math.random() * 0.4 + 0.45).toFixed(2));
+    const latencyMs = +(Math.random() * 0.4 + 0.45).toFixed(2);
+    const idleImminent = actual < 2250 && predicted < actual;
+    setLatency(latencyMs);
+    setAiState({
+      state: idleImminent ? 'Idle_Imminent' : 'Active',
+      horizon_ms: idleImminent ? 7 : null,
+      confidence: idleImminent ? 0.86 : 0.74,
+      latency_ms: latencyMs,
+      raw_output: idleImminent
+        ? 'Local simulator: idle signature detected'
+        : 'Local simulator: active load',
+    });
   }, []);
 
   useEffect(() => {
+    if (!active) return undefined;
     const id = setInterval(advance, tickRateMs);
     return () => clearInterval(id);
-  }, [advance, tickRateMs]);
+  }, [active, advance, tickRateMs]);
 
   return {
     tick,
     latency,
+    aiState,
     streamRows,
     actualBuf,
     predictBuf,
     scannerBuf,
     gatingWindows,
     powerNow,
+    total: STREAM_MAX,
   };
 }

@@ -1,202 +1,99 @@
 # GridSense Core
 
-GridSense Core is a local VLSI power-analysis dashboard that visualizes live power telemetry, AI inference state, and preemptive clock-gating opportunities. It combines a React frontend, a FastAPI backend, and an Ollama-based model path, with a built-in smart mock mode for demo-safe operation.
+GridSense Core is a dashboard that predicts power usage patterns and shows when the system is about to go idle, so it can save energy (preemptive clock-gating). It uses a local AI model to make these predictions in real-time.
 
-## What It Does
+---
 
-- Streams live telemetry into a dashboard every ~500 ms
-- Detects whether the system is `Active` or `Idle_Imminent`
-- Estimates a time-to-idle horizon in milliseconds
-- Highlights predicted gating windows on the power chart
-- Supports manual sequence testing through a `/predict` API call
+## 🚀 How to Run the Project
 
-## Stack
+Follow these simple steps to run the application on your computer.
 
-- Frontend: React 18, CSS Modules, Canvas API
-- Backend: FastAPI, Pydantic, Uvicorn
-- AI runtime: Ollama
-- Local model assets: `gridsense_ollama/`
+### Step 1: Install Prerequisites
 
-## Current Runtime Modes
+You need three things installed on your computer before starting:
+1. **Python** (version 3.9 or higher): Download from [python.org](https://www.python.org/downloads/)
+2. **Node.js**: Download from [nodejs.org](https://nodejs.org/)
+3. **Ollama**: Download from [ollama.com](https://ollama.com/) (This runs the AI model locally)
 
-### 1. Ollama mode
+### Step 2: Download the Code
 
-The backend calls a registered Ollama model named `gridsense`.
+Open your **Terminal** (on Mac) or **Command Prompt/PowerShell** (on Windows) and type:
 
-### 2. Smart mock mode
-
-If Ollama is unavailable or unstable for the current demo, the backend uses a deterministic fallback that still produces realistic:
-
-- state transitions
-- latency values
-- horizon estimates
-- gating events
-
-This keeps the dashboard operational for presentations and testing.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  A["React Frontend (:3000)"] -->|SSE /stream| B["FastAPI Backend (:8000)"]
-  A -->|POST /predict| B
-  B -->|chat/run| C["Ollama (:11434)"]
-  C --> D["gridsense model"]
+```bash
+git clone https://github.com/christopherbatemen-ai/vlsi-.git
+cd vlsi-
 ```
 
-## Dashboard Panels
+### Step 3: Start the AI Model (Ollama)
 
-### Header
-
-Shows:
-
-- current stream status
-- latest backend latency
-- current inference state
-- tick counter
-- theme toggle
-
-### Data Stream
-
-Shows the newest backend-generated telemetry rows:
-
-- timestamp
-- voltage
-- amperage
-- pattern marker
-
-### AI Pattern Detection
-
-Shows:
-
-- current inferred state
-- confidence
-- a live bar strip reflecting backend stream activity
-
-### Power Prediction Horizon
-
-Shows:
-
-- actual power line
-- predicted power line
-- current power value
-- gating window overlays when idle is imminent
-
-### Manual Predict
-
-Lets a user paste a power sequence and send it directly to `POST /predict`.
-
-## How Data Flows
-
-1. The backend creates a live power sequence.
-2. The backend runs inference using Ollama or smart mock mode.
-3. The backend expands the result into a full dashboard payload.
-4. The frontend subscribes to `GET /stream` with `EventSource`.
-5. The frontend updates all visible panels from backend data.
-
-The dashboard is now backend-driven end to end. The frontend no longer relies on the old simulated client hook for the main visuals.
-
-## Key Files
-
-```text
-backend.py                     FastAPI app, stream generation, inference, API
-setup.sh                       Ollama setup helper
-Modelfile                      Ollama model definition
-requirements.txt               Python dependencies
-src/App.js                     Main dashboard composition
-src/api.js                     SSE hook and API helpers
-src/components/Header.jsx      Top status bar
-src/components/DataStream.jsx  Telemetry sidebar
-src/components/PatternScanner.jsx
-src/components/PredictionChart.jsx
-src/components/ManualPredict.jsx
-README_INTEGRATION.md          Older integration notes
-docs/PROJECT_DOCUMENTATION.md  Full handoff document
-```
-
-## Run Locally
-
-### 1. Start Ollama
+Before running the application, make sure Ollama is running in the background. Open a new Terminal window and run:
 
 ```bash
 ollama serve
 ```
 
-### 2. Create a virtual environment
+Leave this terminal window open.
 
+### Step 4: Start the Backend (FastAPI)
+
+The backend is the brain of the app. Open a new Terminal window, navigate to the project folder, and run:
+
+**On Mac/Linux:**
 ```bash
-cd /Users/monithsurya/Desktop/vlsi
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+# Create a virtual environment
+python3 -m venv venv
+
+# Activate it
+source venv/bin/activate
+
+# Install the required packages
+pip install -r requirements.txt
+
+# Start the server
+python backend.py
 ```
 
-### 3. Start the backend
-
-```bash
-.venv/bin/python backend.py
+**On Windows:**
+```cmd
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python backend.py
 ```
 
-Backend runs at [http://localhost:8000](http://localhost:8000).
+*The backend will now be running at `http://localhost:8000`.*
 
-### 4. Start the frontend
+### Step 5: Start the Frontend (React)
+
+The frontend is the visual dashboard. Open a final Terminal window, navigate to the project folder, and run:
 
 ```bash
+# Install required packages
 npm install
+
+# Start the dashboard
 npm start
 ```
 
-Frontend runs at [http://localhost:3000](http://localhost:3000).
+*Your browser should automatically open to `http://localhost:3000`. If it doesn't, click the link!*
 
-## API Endpoints
+---
 
-### `GET /health`
+## 🧠 How It Works (For Non-Technical Users)
 
-Returns service and mode status.
+GridSense Core works by constantly measuring power usage (like checking the heart rate of a computer chip). 
 
-### `GET /stream`
+1. **The Backend (The Engine):** Generates real-time power data and feeds it to the AI.
+2. **The AI Model (Ollama):** Looks at the recent power numbers and asks, *"Is this computer about to go to sleep?"* If yes, it predicts *when* (e.g., in 15 milliseconds) and with how much *confidence* (e.g., 95% sure).
+3. **The Frontend (The Dashboard):** Takes all this data and turns it into a beautiful, easy-to-read chart. It shows you the live power usage, the AI's prediction, and the exact window of time where we can save energy by shutting things off early.
 
-Returns Server-Sent Events for the live dashboard.
+It has two modes:
+- **Ollama Mode:** Uses a real, local AI to make predictions.
+- **Smart Mock Mode:** If your computer is low on storage or Ollama isn't installed, it falls back to a clever math formula that perfectly mimics the AI, so your dashboard never breaks during a presentation!
 
-### `POST /predict`
+---
 
-Accepts:
+## 📚 Further Reading
 
-```json
-{
-  "sequence": [188.1, 172.4, 130.5, 95.2, 52.1, 21.0]
-}
-```
-
-Returns:
-
-```json
-{
-  "state": "Idle_Imminent",
-  "horizon_ms": 47,
-  "confidence": 0.9853,
-  "latency_ms": 6.53,
-  "raw_output": "State: Idle_Imminent | Horizon: 47ms | Confidence: 0.99",
-  "mode": "mock"
-}
-```
-
-## Important GitHub Note
-
-The file `gridsense_ollama/model.safetensors` is about `2.3 GB`, which is too large for a normal GitHub push. This repo is set up to exclude local-only artifacts like:
-
-- `node_modules/`
-- `.venv/`
-- `__pycache__/`
-- `gridsense_ollama/model.safetensors`
-
-If you want the model weights distributed too, use one of these:
-
-- Git LFS
-- a release asset
-- external object storage
-
-## Documentation
-
-For a full technical walkthrough, codebase explanation, UI explanation, and handoff document, see:
-
+For a detailed, technical breakdown of the architecture, see the included documentation:
 [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)

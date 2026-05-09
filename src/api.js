@@ -64,7 +64,7 @@ export async function predictSequence(sequence) {
  *   lastSequence — the latest power sequence from the stream
  *   error        — connection error string or null
  */
-export function useBackendStream() {
+export function useBackendStream(streamActive = false) {
   const [connected, setConnected] = useState(false);
   const [aiState, setAiState] = useState(null);
   const [lastSequence, setLastSequence] = useState(null);
@@ -82,7 +82,6 @@ export function useBackendStream() {
   const hydratedRef = useRef(false);
 
   const connect = useCallback(() => {
-    // Clean up any existing connection
     if (esRef.current) {
       esRef.current.close();
     }
@@ -145,7 +144,6 @@ export function useBackendStream() {
         es.close();
         esRef.current = null;
 
-        // Retry after 3 seconds
         retryRef.current = setTimeout(() => {
           connect();
         }, 3000);
@@ -157,7 +155,16 @@ export function useBackendStream() {
   }, []);
 
   useEffect(() => {
-    connect();
+    if (streamActive) {
+      connect();
+    } else {
+      if (esRef.current) {
+        esRef.current.close();
+        esRef.current = null;
+      }
+      setConnected(false);
+      hydratedRef.current = false;
+    }
 
     return () => {
       if (esRef.current) {
@@ -168,7 +175,7 @@ export function useBackendStream() {
         clearTimeout(retryRef.current);
       }
     };
-  }, [connect]);
+  }, [streamActive, connect]);
 
   return {
     connected,
