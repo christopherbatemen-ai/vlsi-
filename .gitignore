@@ -11,3 +11,5 @@ build/
 gridsense_ollama/model.safetensors
 gridsense_ollama/*.gguf
 *.csv
+vlsi_cleanup/
+backend_copy.py
